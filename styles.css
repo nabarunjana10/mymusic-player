@@ -25,3 +25,13 @@
 .add-action{background:#168447!important;justify-content:flex-start!important}
 .add-action button{background:#168447!important;color:#fff!important;min-width:112px}
 .song-swipe.swipe-right .add-action{background:#168447!important}
+
+
+/* Correctly expose separate action trays: green on left, red on right */
+.song-swipe{position:relative;overflow:hidden}
+.song-swipe .swipe-action{top:0;bottom:0;inset-inline:auto;width:128px;z-index:1}
+.song-swipe .add-action{left:0;right:auto;width:128px;background:#168447!important;justify-content:flex-start!important}
+.song-swipe .add-action button{width:128px;min-width:128px;background:#168447!important;color:#fff!important}
+.song-swipe .delete-action{right:0;left:auto;width:112px;background:#d9364d!important;justify-content:flex-end!important}
+.song-swipe .delete-action button{width:112px;min-width:112px;background:#d9364d!important;color:#fff!important}
+.song-swipe .song-foreground{z-index:2}
