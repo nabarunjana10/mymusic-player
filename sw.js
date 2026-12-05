@@ -1,4 +1,4 @@
-const CACHE='mymusic-v2';
+const CACHE='mymusic-v3';
 const FILES=['./','./index.html','./styles.css','./app.js','./manifest.webmanifest','./icon.svg','./apple-touch-icon.png'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)));
