@@ -28,3 +28,49 @@ $('newPlaylist').onclick=async()=>{const name=prompt('Playlist name');if(!name?.
 async function playTrack(id){const idx=tracks.findIndex(t=>t.id===id);if(idx<0)return;current=idx;if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(tracks[idx].blob);audio.src=objectUrl;audio.playbackRate=Number($('speed').value);try{await audio.play()}catch(e){toast('Tap Play to start audio')}updatePlayer();renderSongs();if('mediaSession'in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:tracks[idx].name,artist:'NJMusic'});navigator.mediaSession.setActionHandler('play',()=>audio.play());navigator.mediaSession.setActionHandler('pause',()=>audio.pause());navigator.mediaSession.setActionHandler('previoustrack',prev);navigator.mediaSession.setActionHandler('nexttrack',next)}}function updatePlayer(){const t=tracks[current];$('nowTitle').textContent=t?.name||'Nothing playing';$('nowArtist').textContent=t?.artist||'Choose a song from your library';$('play').textContent=audio.paused?'▶':'Ⅱ'}function stop(){audio.pause();audio.removeAttribute('src');current=-1;updatePlayer()}
 $('play').onclick=()=>{if(current<0){if(tracks[0])playTrack(tracks[0].id)}else if(audio.paused)audio.play();else audio.pause()};function next(){if(!tracks.length)return;let idx;if(shuffle)idx=Math.floor(Math.random()*tracks.length);else idx=(current+1)%tracks.length;if(repeat&&current>=0&&idx===0)idx=current;playTrack(tracks[idx].id)}function prev(){if(audio.currentTime>3){audio.currentTime=0;return}playTrack(tracks[Math.max(0,current-1)].id)}$('next').onclick=next;$('previous').onclick=prev;$('shuffle').onclick=()=>{shuffle=!shuffle;$('shuffle').classList.toggle('active',shuffle);toast(shuffle?'Shuffle on':'Shuffle off')};$('repeat').onclick=()=>{repeat=!repeat;$('repeat').classList.toggle('active',repeat);toast(repeat?'Repeat current song on':'Repeat off')};audio.onended=()=>{if(repeat) {audio.currentTime=0;audio.play()} else next()};audio.onplay=updatePlayer;audio.onpause=updatePlayer;audio.ontimeupdate=()=>{if(!Number.isFinite(audio.duration))return;$('progress').value=audio.currentTime/audio.duration*100;$('elapsed').textContent=fmt(audio.currentTime);$('remaining').textContent=fmt(audio.duration)};$('progress').oninput=e=>{if(Number.isFinite(audio.duration))audio.currentTime=audio.duration*Number(e.target.value)/100};$('speed').oninput=e=>{$('speedValue').textContent=Number(e.target.value).toFixed(1)+'×';audio.playbackRate=Number(e.target.value)};
 $('eq').onchange=e=>{const v=e.target.value;$('eqValue').textContent={flat:'Flat',bass:'Bass boost',vocal:'Vocal',treble:'Treble'}[v];toast('Equalizer preset selected: '+$('eqValue').textContent+' (browser support varies)')};init().catch(()=>toast('Storage unavailable. Please open in Safari.'));
+
+/* Live microphone noise meter: relative dBFS only, no recording */
+let noiseStream=null,noiseContext=null,noiseAnalyser=null,noiseFrame=0;
+function stopNoiseMeter(){
+ if(noiseFrame)cancelAnimationFrame(noiseFrame);noiseFrame=0;
+ if(noiseStream){noiseStream.getTracks().forEach(t=>t.stop());noiseStream=null}
+ if(noiseContext){noiseContext.close().catch(()=>{});noiseContext=null}
+ noiseAnalyser=null;
+ if($('noiseStart'))$('noiseStart').disabled=false;
+ if($('noiseStop'))$('noiseStop').disabled=true;
+ if($('noiseValue'))$('noiseValue').textContent='Not measuring';
+ if($('noiseBar'))$('noiseBar').style.width='0%';
+}
+async function startNoiseMeter(){
+ if(!navigator.mediaDevices?.getUserMedia){$('noiseStatus').textContent='Microphone measurement is not supported here. Open NJMusic in Safari over HTTPS.';return}
+ try{
+  stopNoiseMeter();
+  $('noiseStatus').textContent='Requesting microphone permission…';
+  noiseStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)throw new Error('Audio measurement is not supported by this browser.');
+  noiseContext=new AC();await noiseContext.resume();
+  noiseAnalyser=noiseContext.createAnalyser();noiseAnalyser.fftSize=2048;
+  noiseContext.createMediaStreamSource(noiseStream).connect(noiseAnalyser);
+  const samples=new Float32Array(noiseAnalyser.fftSize);
+  $('noiseStart').disabled=true;$('noiseStop').disabled=false;
+  $('noiseStatus').textContent='Measuring live microphone input. Nothing is being recorded.';
+  const tick=()=>{
+   if(!noiseAnalyser)return;
+   noiseAnalyser.getFloatTimeDomainData(samples);let sum=0;
+   for(let i=0;i<samples.length;i++)sum+=samples[i]*samples[i];
+   const rms=Math.sqrt(sum/samples.length);
+   const db=Math.max(-60,Math.min(0,20*Math.log10(Math.max(rms,0.000001))));
+   const pct=Math.max(0,Math.min(100,(db+60)/60*100));
+   $('noiseValue').textContent=db<=-55?'Very quiet · '+db.toFixed(0)+' dBFS':db<=-40?'Quiet · '+db.toFixed(0)+' dBFS':db<=-25?'Moderate · '+db.toFixed(0)+' dBFS':db<=-12?'Loud · '+db.toFixed(0)+' dBFS':'Very loud · '+db.toFixed(0)+' dBFS';
+   $('noiseBar').style.width=pct+'%';
+   noiseFrame=requestAnimationFrame(tick);
+  };tick();
+ }catch(err){
+  stopNoiseMeter();
+  $('noiseStatus').textContent=err.name==='NotAllowedError'?'Microphone access was denied. Allow microphone access in your browser settings and try again.':(err.message||'Could not start the microphone meter.');
+ }
+}
+if($('noiseStart'))$('noiseStart').onclick=startNoiseMeter;
+if($('noiseStop'))$('noiseStop').onclick=()=>{stopNoiseMeter();$('noiseStatus').textContent='Measurement stopped. The microphone is off.'};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&noiseStream){stopNoiseMeter();$('noiseStatus').textContent='Measurement paused because NJMusic is in the background.'}});
