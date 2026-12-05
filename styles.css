@@ -13,3 +13,10 @@
 .playlist-choices button{background:#29233f;border:1px solid #51427e;border-radius:9px;color:#f4f5fa;text-align:left;padding:10px;font-size:12px;min-width:0;overflow-wrap:anywhere}
 .song-swipe.show-playlists{overflow:visible;z-index:5}
 @media(max-width:580px){.swipe-action button{font-size:11px;padding:0 10px}.playlist-choices{grid-template-columns:1fr}}
+
+/* Visible three-dot song actions menu */
+.song-menu-button{font-size:23px!important;line-height:1;min-width:34px;color:#c9bfff!important;padding:5px!important;border-radius:9px}
+.song-menu-button:active{background:#30294b}
+.song-action-menu{position:relative;z-index:6;display:flex;gap:8px;padding:9px 11px;background:#1b2030;border:1px solid #51427e;border-top:0;border-radius:0 0 13px 13px}
+.song-action-menu button{flex:1;min-height:42px;border:1px solid #51427e;border-radius:10px;background:#29233f;color:#f4f5fa;font-weight:650;font-size:13px;padding:9px}
+.song-action-menu button.menu-delete{background:#4b202b;border-color:#a9364b;color:#ffb8c1}
