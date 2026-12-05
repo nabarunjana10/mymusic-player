@@ -1,4 +1,4 @@
-# MyMusic PWA starter
+# NJMusic PWA starter
 
 A dark, installable-style web app for iPhone Safari. It imports audio selected through the iOS Files picker (including iCloud Drive locations exposed by Files), stores imported audio blobs locally in IndexedDB, and offers search, playlists, playback, shuffle, repeat and playback speed.
 
