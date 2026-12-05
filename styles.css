@@ -20,3 +20,8 @@
 .song-action-menu{position:relative;z-index:6;display:flex;gap:8px;padding:9px 11px;background:#1b2030;border:1px solid #51427e;border-top:0;border-radius:0 0 13px 13px}
 .song-action-menu button{flex:1;min-height:42px;border:1px solid #51427e;border-radius:10px;background:#29233f;color:#f4f5fa;font-weight:650;font-size:13px;padding:9px}
 .song-action-menu button.menu-delete{background:#4b202b;border-color:#a9364b;color:#ffb8c1}
+
+/* Green right-swipe action for adding a song to a playlist */
+.add-action{background:#168447!important;justify-content:flex-start!important}
+.add-action button{background:#168447!important;color:#fff!important;min-width:112px}
+.song-swipe.swipe-right .add-action{background:#168447!important}
