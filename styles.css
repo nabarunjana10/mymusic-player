@@ -35,3 +35,11 @@
 .song-swipe .delete-action{right:0;left:auto;width:112px;background:#d9364d!important;justify-content:flex-end!important}
 .song-swipe .delete-action button{width:112px;min-width:112px;background:#d9364d!important;color:#fff!important}
 .song-swipe .song-foreground{z-index:2}
+
+/* NJMusic microphone noise meter */
+.noise-meter{margin-top:20px;padding:15px;background:var(--panel2);border:1px solid var(--line);border-radius:14px}
+.noise-track{height:13px;background:#090b12;border-radius:20px;overflow:hidden;border:1px solid #343044}
+.noise-bar{height:100%;width:0%;background:linear-gradient(90deg,#42c879 0%,#e6c34c 58%,#e85c5c 100%);border-radius:20px;transition:width .12s}
+.noise-scale{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;margin-top:6px}
+.noise-controls{display:flex;gap:9px;align-items:center}
+.noise-controls button:disabled{opacity:.4}
